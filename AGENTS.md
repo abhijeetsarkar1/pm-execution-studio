@@ -45,3 +45,11 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Architecture
+
+- Signed-in pages live under `src/routes/_authenticated/` and read/write Lovable Cloud from the browser client under row-level security; why: the session is browser-only and RLS is the access rule.
+- Calls to outside services (GitHub, HackerRank) go through `createServerFn` in `src/lib/*.functions.ts` with logic in `*.server.ts`; why: keeps third-party calls and their failures off the browser.
+- Task completion rules live in `src/lib/proof.ts` and are mirrored by the `task_progress` database trigger; change both together. Why: the UI lock and the stored data must agree.
+- Jargon chips come from `[[Term]]` markers in task text, matched by name to `glossary_terms`; why: explicit markers avoid false matches.
+- Roadmap tasks and built-in glossary terms are shared reference rows; each person's progress, logs, settings and own terms are separate rows keyed by `user_id`.
